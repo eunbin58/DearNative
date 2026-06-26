@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 일기 | Dear Native</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app-shell">
+    <header class="app-header">
+        <a class="brand-mark" th:href="@{/diaries}">
+            <span class="brand-icon">DN</span>
+            <span>Dear Native</span>
+        </a>
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-ghost btn-sm">로그아웃</button>
+        </form>
+    </header>
+
+    <section class="page-intro">
+        <p class="eyebrow">Home</p>
+        <h1>나의 영어 일기</h1>
+        <p>오늘의 생각을 영어로 남기고, AI가 더 자연스러운 표현으로 다듬어줍니다.</p>
+        <a th:href="@{/diaries/new}" class="btn btn-primary">새 일기 작성</a>
+    </section>
+
+    <section th:if="${#lists.isEmpty(diaries)}" class="empty-state">
+        <div class="empty-illustration">✦</div>
+        <h2>아직 작성한 일기가 없습니다.</h2>
+        <p>짧은 문장 하나라도 괜찮아요. 오늘 있었던 일을 영어로 적어보세요.</p>
+        <a th:href="@{/diaries/new}" class="btn btn-secondary">첫 일기 쓰기</a>
+    </section>
+
+    <section th:unless="${#lists.isEmpty(diaries)}" class="diary-list">
+        <article th:each="diary : ${diaries}" class="diary-card">
+            <a th:href="@{/diaries/{id}(id=${diary.id})}" class="diary-card-link">
+                <div class="diary-card-top">
+                    <h2 th:text="${diary.title}">Diary title</h2>
+                    <span th:if="${diary.correctedContent != null and !#strings.isEmpty(diary.correctedContent)}" class="badge badge-done">교정 완료</span>
+                    <span th:unless="${diary.correctedContent != null and !#strings.isEmpty(diary.correctedContent)}" class="badge badge-waiting">교정 전</span>
+                </div>
+                <time th:text="${#temporals.format(diary.createdAt, 'yyyy.MM.dd HH:mm')}">2026.06.26 09:00</time>
+                <p th:text="${#strings.abbreviate(diary.content, 96)}">Diary preview</p>
+            </a>
+        </article>
+    </section>
+</main>
+</body>
+</html>

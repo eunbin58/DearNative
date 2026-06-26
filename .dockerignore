@@ -1,0 +1,11 @@
+.gradle
+build
+out
+.idea
+*.iml
+.env
+application-secret.yml
+.DS_Store
+.git
+.gitignore
+HELP.md

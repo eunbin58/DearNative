@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일기 작성 | Dear Native</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app-shell">
+    <header class="app-header">
+        <a class="brand-mark" th:href="@{/diaries}">
+            <span class="brand-icon">DN</span>
+            <span>Dear Native</span>
+        </a>
+        <span class="header-title">새 일기</span>
+    </header>
+
+    <section class="page-intro compact">
+        <p class="eyebrow">Writing</p>
+        <h1>영어 일기 작성</h1>
+        <p>문법이 완벽하지 않아도 괜찮습니다. AI가 자연스럽게 다듬어줄 거예요.</p>
+    </section>
+
+    <section class="tip-box">
+        오늘 있었던 일을 짧게 영어로 적어보세요. 한 문장으로 시작해도 충분합니다.
+    </section>
+
+    <section class="card">
+        <form th:action="@{/diaries}" th:object="${diaryCreateRequest}" method="post" class="form-stack">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-group">
+                <label for="title">제목</label>
+                <input id="title" type="text" th:field="*{title}" placeholder="예: A quiet Friday evening">
+                <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="content">영어 일기 본문</label>
+                    <span class="char-count" data-count-for="content">0자</span>
+                </div>
+                <textarea id="content" th:field="*{content}" rows="12" placeholder="Today I felt..." data-countable></textarea>
+                <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="field-error"></p>
+            </div>
+
+            <div class="action-row">
+                <a th:href="@{/diaries}" class="btn btn-ghost">목록으로</a>
+                <button type="submit" class="btn btn-primary">저장</button>
+            </div>
+        </form>
+    </section>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

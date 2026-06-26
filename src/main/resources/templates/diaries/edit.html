@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일기 수정 | Dear Native</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app-shell">
+    <header class="app-header">
+        <a class="brand-mark" th:href="@{/diaries}">
+            <span class="brand-icon">DN</span>
+            <span>Dear Native</span>
+        </a>
+        <span class="header-title">수정</span>
+    </header>
+
+    <section class="page-intro compact">
+        <p class="eyebrow">Edit diary</p>
+        <h1>일기 수정</h1>
+        <p>원문을 수정하면 기존 AI 교정 결과는 다시 요청해야 할 수 있습니다.</p>
+    </section>
+
+    <section class="card">
+        <form th:action="@{/diaries/{id}/edit(id=${diary.id})}" th:object="${diaryUpdateRequest}" method="post" class="form-stack">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-group">
+                <label for="title">제목</label>
+                <input id="title" type="text" th:field="*{title}" placeholder="일기 제목">
+                <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="field-error"></p>
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="content">영어 일기 본문</label>
+                    <span class="char-count" data-count-for="content">0자</span>
+                </div>
+                <textarea id="content" th:field="*{content}" rows="12" data-countable></textarea>
+                <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="field-error"></p>
+            </div>
+
+            <div class="action-row">
+                <a th:href="@{/diaries/{id}(id=${diary.id})}" class="btn btn-ghost">취소</a>
+                <button type="submit" class="btn btn-primary">저장</button>
+            </div>
+        </form>
+    </section>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

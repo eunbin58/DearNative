@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${diary.title} + ' | Dear Native'">일기 상세 | Dear Native</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app-shell">
+    <header class="app-header">
+        <a class="brand-mark" th:href="@{/diaries}">
+            <span class="brand-icon">DN</span>
+            <span>Dear Native</span>
+        </a>
+        <span class="header-title">상세</span>
+    </header>
+
+    <section class="detail-hero">
+        <div>
+            <p class="eyebrow">Diary detail</p>
+            <h1 th:text="${diary.title}">일기 제목</h1>
+            <p class="meta-line">
+                작성 <time th:text="${#temporals.format(diary.createdAt, 'yyyy.MM.dd HH:mm')}">2026.06.26 09:00</time>
+                <span th:if="${diary.updatedAt != null}">
+                    · 수정 <time th:text="${#temporals.format(diary.updatedAt, 'yyyy.MM.dd HH:mm')}">2026.06.26 10:00</time>
+                </span>
+            </p>
+        </div>
+        <span th:if="${diary.correctedContent != null and !#strings.isEmpty(diary.correctedContent)}" class="badge badge-done">교정 완료</span>
+        <span th:unless="${diary.correctedContent != null and !#strings.isEmpty(diary.correctedContent)}" class="badge badge-waiting">교정 전</span>
+    </section>
+
+    <section class="detail-actions">
+        <form th:action="@{/diaries/{id}/correct(id=${diary.id})}" method="post" data-correct-form>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-primary btn-full" data-loading-text="교정 중...">AI 문장 교정</button>
+        </form>
+        <div class="action-row">
+            <a th:href="@{/diaries/{id}/edit(id=${diary.id})}" class="btn btn-secondary">수정</a>
+            <a th:href="@{/diaries}" class="btn btn-ghost">목록으로</a>
+        </div>
+    </section>
+
+    <section class="result-grid">
+        <article class="card content-card">
+            <div class="section-heading">
+                <span class="screen-kicker">Original Diary</span>
+                <h2>원문</h2>
+            </div>
+            <pre th:text="${diary.content}">Original diary content</pre>
+        </article>
+
+        <article class="card content-card corrected-card">
+            <div class="section-heading">
+                <span class="screen-kicker">AI Corrected Version</span>
+                <h2>AI 교정 결과</h2>
+            </div>
+            <pre th:if="${diary.correctedContent != null and !#strings.isEmpty(diary.correctedContent)}" th:text="${diary.correctedContent}">Corrected content</pre>
+            <div th:unless="${diary.correctedContent != null and !#strings.isEmpty(diary.correctedContent)}" class="soft-empty">
+                아직 AI 교정 결과가 없습니다.
+            </div>
+        </article>
+    </section>
+
+    <section th:if="${!#lists.isEmpty(diary.grammarPoints)}" class="card insight-card">
+        <div class="section-heading">
+            <span class="screen-kicker">Grammar Notes</span>
+            <h2>고친 부분과 이유</h2>
+        </div>
+        <div th:each="point : ${diary.grammarPoints}" class="insight-item">
+            <h3 th:text="${point.category}">category</h3>
+            <p><strong>원래 표현</strong><span th:text="${point.original}">original</span></p>
+            <p><strong>고친 표현</strong><span th:text="${point.corrected}">corrected</span></p>
+            <p><strong>이유</strong><span th:text="${point.reasonKo}">reason</span></p>
+        </div>
+    </section>
+
+    <section th:if="${!#lists.isEmpty(diary.usefulExpressions)}" class="card insight-card">
+        <div class="section-heading">
+            <span class="screen-kicker">Useful Expressions</span>
+            <h2>추천 표현</h2>
+        </div>
+        <div th:each="expression : ${diary.usefulExpressions}" class="insight-item">
+            <p><strong>표현</strong><span th:text="${expression.expression}">expression</span></p>
+            <p><strong>뜻</strong><span th:text="${expression.meaningKo}">meaning</span></p>
+            <p><strong>예문</strong><span th:text="${expression.exampleSentence}">example</span></p>
+        </div>
+    </section>
+
+    <section class="danger-zone">
+        <form th:action="@{/diaries/{id}/delete(id=${diary.id})}" method="post" data-confirm="정말 이 일기를 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-danger btn-full">삭제</button>
+        </form>
+    </section>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
